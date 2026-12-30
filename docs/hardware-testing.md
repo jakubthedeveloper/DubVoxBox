@@ -25,6 +25,12 @@ computer USB in 1    ◄── ZEDi-10 channel 1 ◄─────────�
 
 USB outputs 1 and 2 both feed mixer channel 3; USB outputs 3 and 4 reach nothing in this setup (checked 2026-12-18). The recording comes from USB input 1, which carries mixer channel 1.
 
+Power, since the Audio Kit is fed through its BAT connector (2026-12-30):
+
+- **The 9 V supply stays on:** it feeds the analog board, and without it no signal reaches the codec or the output.
+- **The BAT plug comes out of the Audio Kit** before USB goes in, and the Audio Kit runs from USB. With both connected, the charger on the Audio Kit would drive the output of the B0505S.
+- The wire between the analog ground and a GND pin of the Audio Kit stays. If the ground ran only through the BAT plug, it is gone with the plug: check with an ohmmeter, everything off, before switching on.
+
 Mixer settings:
 
 - **No loop:** on channel 1 (the box output), turn the aux send that feeds the box all the way down. Otherwise box output → aux → box input is a feedback loop ([docs/analog](analog/README.md#test-setup-with-a-mixer)).

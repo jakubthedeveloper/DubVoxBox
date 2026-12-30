@@ -360,6 +360,159 @@ The level rose by 16 to 17.5 dB at every frequency; the tilt of about 12 dB did 
   The calculation gives −6.7 dB, so about 1.3 dB is unexplained. At the codec input the 1 kHz test tone rose from −33.2 to −22.5 dBFS RMS. 2nd and 3rd harmonic −58 and −62 dB. Noise added by the wet path at the box output: −61.4 dBFS RMS, against −60.0 dBFS with the wet path off. From the fit above this capacitor is most likely C20; the designator is not confirmed. The two capacitors removed before it had no measurable effect on the tilt. They served only the microphone, so they need not go back.
 - [x] Decide on a gain in software (codec PGA +3 dB proposed): not needed. The dry path was turned down instead, see [Dry level](#change-dry-turned-down-at-sum-2026-12-25).
 
+### Dry path against the direct microphone (2026-12-27)
+
+Recorded by Jakub on the ZEDi-10, two 48 kHz, 24-bit files of the same take, not kept in the repository: the microphone on channel 1, recorded directly, and the box output on channel 3. The box was fed from channel 1 through an aux send, with no DI box on either side, and the EQ of both mixer channels was flat (Jakub). Analysed the same day. Levels are not comparable in absolute terms, only across frequency and over time.
+
+**Measured**, box against direct, relative to 1 kHz:
+
+| 63 Hz | 250 Hz | 1 kHz | 2.5 kHz | 4 kHz | 6.3 kHz | 8 kHz | 10 kHz |
+|---|---|---|---|---|---|---|---|
+| +0.4 dB | +0.2 dB | 0 dB | -0.6 dB | -1.5 dB | -3.0 dB | -4.4 dB | -5.6 dB |
+
+- The high end is lost, about like a first-order low-pass at 6 kHz. So neither a DI nor the mixer EQ causes it. Capacitors of the values in the circuit as drawn do not explain it (calculated).
+- No compression in this take: the level difference stays within 0.3 dB of 4.0 dB from -55 to -20 dBFS of the direct recording, and the crest factor is unchanged within 0.4 dB. The input was fed from an aux send at one level, so this says nothing about other input levels.
+- No delay between the two (1 sample), same polarity.
+- Noise in the silent end of the take: -69 dBFS RMS from the box, -80 dBFS RMS direct, so about 7 dB more after allowing for the 4 dB of gain. Above 1 kHz the difference is above 20 dB: broadband hiss. The 689 Hz and 100 Hz lines of [Hum](#hum-2026-12-20) are present but weak. Which block makes the hiss is not known.
+
+- [x] Feedback capacitors checked (Jakub, 2026-12-28): 200 pF (two of 100 pF) between pins 1 and 2 and between pins 6 and 7, 20 pF between pins 8 and 9. All match the circuit, so they are not the cause of the lost high end.
+- [x] Aux send straight into channel 3, without the box, against the direct recording of channel 1 (2026-12-28, one four-channel file): **measured** flat within 0.1 dB from 63 Hz to 10 kHz. The mixer path does not lose the high end, so the loss is in the box.
+- [x] Does the loss follow VOLUME or GAIN? Not VOLUME (2026-12-28, below); the take with GAIN at maximum clipped. The cause was found on 2026-12-30: a wrong resistor at SUM, see below.
+- [x] Capacitor from the input, after the 1 k, to ground (Jakub, 2026-12-28): marked 101 (100 pF), as in the circuit.
+
+**Where the high end is lost** (2026-12-30, from recordings and readings already made; nothing new measured on the board):
+
+- The loss was there in the first usable sweep of 2026-12-18 and has not changed since: -3.0 to -3.1 dB at 6.3 kHz and -5.5 to -5.6 dB at 10 kHz on 2026-12-18, 21 and 30, with both Audio Kits (**measured**). The first sweeps of 2026-12-18 look flat only because they were overdriven: with the peaks cut off, every frequency comes out equally loud.
+- It is after the gain stage. On 2026-12-21 single tones were read at the codec input, which hangs on PRE. With the load of LINE IN of that day taken off, PRE is flat: +0.3 dB at 4 kHz and +0.2 dB at 8 kHz against 1 kHz (**calculated** from measured values), while the box output is at -1.5 and -4.3 dB.
+- It is in the part shared by dry and wet: the wet signal joins at SUM and is flat against dry, so it loses the same.
+- It does not follow VOLUME (2026-12-28). That leaves SUM (pins 6 and 7), the output stage (pins 8 and 9) and the 100 ohm at the output.
+
+What would give this loss there (**calculated**, one of them is enough):
+
+| Place | Needed | In the circuit |
+|---|---|---|
+| Across the 22 k, pins 6 and 7 | about 1.2 nF; 1 nF and 200 pF together give -3.1 dB at 6.3 kHz, -5.7 dB at 10 kHz | 220 pF |
+| Across the 100 k, pins 8 and 9 | about 240 to 265 pF; 240 pF gives -2.8 and -5.4 dB | 22 pF |
+| After the 100 ohm, to ground | about 265 nF | nothing |
+
+The values noted on 2026-12-28 give only -0.2 and -0.4 dB, so one of these places must differ from the notes, in a value or in a part not seen. Suspected, not checked.
+
+- [x] Not needed any more, the resistor was the cause: read the marking of every capacitor that touches pins 6, 7, 8 and 9. 101 = 100 pF, 220 = 22 pF, 221 = 220 pF, 102 = 1 nF.
+- [x] Resistances with the power off (Jakub, 2026-12-30): **measured** about 100 k between pins 8 and 9, about 100 ohm from the output 10 uF to the jack tip, both as in the circuit. **Between pins 6 and 7 the meter starts at 80 k and rises**; the final value was not noted. With a good 22 k there it could not settle above 22 k, because everything in parallel only lowers the reading. So the 22 k feedback resistor of SUM has a wrong value, is damaged, or has a bad joint.
+
+  About 130 k with the 200 pF fitted explains the high end (**calculated**): -3.0 dB at 6.3 kHz and -5.6 dB at 10 kHz, against -3.0 and -5.5 dB measured. A fully open resistor does not fit: it would lose 16 dB at 6.3 kHz. The same value would make SUM about 15 dB louder than designed and raise its own noise by about 11 to 12 dB, which would fit the hiss that enters at SUM and the early overdrive of 2026-12-18. Not confirmed until the resistor is replaced and the box recorded again.
+- [x] **Found: the resistor between pins 6 and 7 is 130 k, not 22 k** (Jakub read the bands, 2026-12-30: brown, orange, black, orange, brown = 130 k, 1 %). It is the value calculated above from the lost high end. How it got there (Jakub): 30 k was meant to go in, and the resistors were labelled so that 130 k looked like 30 k; it was not measured before soldering. Measure every resistor before it is fitted.
+- [x] 22 k fitted there (Jakub, 2026-12-30).
+- [x] **Fixed, the box recorded again** (Jakub, 2026-12-30 about 18:08, five four-channel files; channel 1 the microphone, channel 3 the box output). SUM has about 15 dB less gain than before (**calculated**), for dry and wet alike.
+
+  High end of the dry path against channel 1, relative to 1 kHz, **measured**. The new files have effects in them, so only the first 6 ms of the response were used, before the wet signal arrives; the old dry-only file went through the same analysis:
+
+  | | 2 kHz | 4 kHz | 6.3 kHz | 8 kHz | 10 kHz |
+  |---|---|---|---|---|---|
+  | 130 k (dry only) | -0.4 | -1.5 | -3.3 | -4.6 | -6.0 dB |
+  | 22 k (reverb only) | 0.0 | -0.1 | -0.2 | -0.4 | -1.0 dB |
+  | 22 k (effects at maximum) | -0.1 | -0.2 | -0.3 | -0.5 | -0.9 dB |
+
+  Noise in the quietest second without a signal: **measured** -87.7 dBFS RMS against -63.0 before, 24.7 dB lower. Part of it is the lower mixer gain, which was not noted, so the share of the box is not known (11 to 12 dB calculated for SUM). Against the loud parts of the voice the noise is about 16 dB lower than before, at input levels that were not the same.
+- [x] Not needed any more, for the same reason: record the same test signal at the box output and then at pin 7, taken through 1 uF (plus on pin 7) and 1 k. Loss already at pin 7: SUM. Pin 7 flat: the output stage or what follows it.
+
+- [ ] Find the source of the hiss: record the box output in one file, about 10 s a step, mixer settings untouched, the aux cable left in the input with its send at zero, effects at zero: (1) GAIN minimum, DRY on, VOLUME as for playing; (2) GAIN maximum; (3) GAIN minimum, DRY off; (4) DRY on, the reset button held; (5) reset released, after a few seconds VOLUME at zero.
+
+- [x] Noise with DRY off (2026-12-28, box output on channel 3, effects at zero, the same mixer settings): **measured** -64 dBFS RMS with VOLUME at maximum, -71 dBFS with VOLUME at half, whether GAIN was at minimum or maximum. With DRY off the gain stage does not reach SUM, and the noise still follows VOLUME: it enters before VOLUME, at SUM or from the codec output. The same recordings show a test signal from the input leaking to the output through about a first-order high-pass at 4.5 kHz; its path is not known.
+
+- [x] The same with DRY on, white noise from the computer through an aux send (2026-12-28), **measured**:
+
+  | GAIN, VOLUME | 6.3 kHz | 10 kHz | Noise, DRY on | Noise, DRY off |
+  |---|---|---|---|---|
+  | minimum, maximum | -3.0 dB | -5.5 dB | -63.9 dBFS | -64.0 dBFS |
+  | minimum, half | -3.0 dB | -5.5 dB | -69.9 dBFS | -70.8 dBFS |
+  | maximum, half | -1.7 dB | -3.7 dB | -68.6 dBFS | -70.9 dBFS |
+
+  The high-frequency loss is the same as with the microphone and does not depend on VOLUME. The row with GAIN at maximum cannot be compared: the box clipped there (the peak rose 5.2 dB while the RMS rose 9.3 dB, and the coherence fell to 0.95). Above 200 Hz the gain stage adds no measurable hiss; below 200 Hz it adds hum at GAIN maximum.
+- [ ] Record the noise with the ESP32 held in reset, VOLUME at maximum, to tell the codec output from the op amp stages after the GAIN stage. Tried from the computer on 2026-12-28, not conclusive: with the USB cable of the box connected the noise at the output rose by 13 dB (**measured**, mostly multiples of 30 Hz) and covered the hiss. Measure with that cable unplugged.
+
+- [x] Codec outputs switched off and on every 6 s by a temporary firmware (register 0x04, 0xC0 and 0x68, read back), USB unplugged, recorded at the box output (2026-12-28): **measured** the same noise in both states in every band above 200 Hz (within 1 dB), 3 dB difference below 200 Hz. The switching is heard as clicks, so it reached the output. **The hiss does not come from the codec output.** It follows VOLUME and is there with DRY off, so it enters at SUM or around it: the op amp, VREF, the supply, the wiring at the summing node, or pickup from the running ESP32.
+
+- [x] TL074 swapped for another one for a TL074ACN (Jakub, 2026-12-28; same input range as the TL074CN), the box output recorded again: **measured** -63.1 dBFS RMS against -63.9 before, within 0.1 dB from 200 Hz to 4 kHz and 1.5 to 1.7 dB higher from 4 to 20 kHz. The mixer had reconnected over USB in between and the knob positions were not checked. The hiss does not come from a faulty op amp.
+
+- [x] An extra 100 uF added from pin 12 of the TL074 (VREF divider) to ground (Jakub, 2026-12-28): **measured** -63.2 dBFS RMS against -63.1 before, every band within 1 dB. Noise on VREF from the supply is not the cause.
+- [x] 5 V converter disconnected from the 9 V input, so the converter and the ESP32 are off and the analog board still runs (2026-12-28). **Measured**, against the converter connected: **the hiss is gone.**
+
+  | | All | 20-200 Hz | 200 Hz-1 kHz | 1-4 kHz | 4-10 kHz | 10-20 kHz |
+  |---|---|---|---|---|---|---|
+  | Converter connected | -63.2 | -75.2 | -68.8 | -72.6 | -68.4 | -69.9 |
+  | Converter disconnected | -76.0 | -76.8 | -84.2 | -94.9 | -101.3 | -99.6 |
+
+  Levels in dBFS RMS. What is left is mostly 50 Hz and its odd harmonics. So the hiss comes from the converter or the ESP32, through the supply, the ground or the wiring.
+- [x] Converter running, its 5 V output disconnected from the Audio Kit (2026-12-28). **Measured**: -76.1 dBFS RMS; 200 Hz-1 kHz -86.7, 1-4 kHz -80.7, 4-10 kHz -80.7, 10-20 kHz -83.5, lines at multiples of 595 Hz. So the converter alone, with no load, puts some noise into the output, 8 to 12 dB below the level with the ESP32 running above 1 kHz. A converter without load behaves differently, so this does not tell the converter under load from the ESP32.
+- [x] Converter disconnected and the Audio Kit powered from a USB power bank (2026-12-28). **Measured**: -49.3 dBFS RMS after the switch-on thump, far louder than with the converter. Not conclusive: a power bank has a switching converter of its own, and which ground wires stayed connected was not recorded.
+- [x] A linear regulator (7805) from 9 V to 5 V in place of the converter, feeding the BAT pads of the Audio Kit (2026-12-28): 5.12 V under load, but the CLIP light stayed on and the effects did not work, so its noise (-66.3 dBFS RMS) says nothing about the source of the hiss. The effects worked only with the ground wires taken off the regulator's middle pin, which is not a safe state: the regulator then no longer holds 5 V. Not explained. Abandoned.
+- [x] New supply path (Jakub, 2026-12-28): 9 V, a new step-down converter to 5 V (a WeAct module with the Silergy SY8205, 5 A, about 500 kHz at higher loads, or one like it), a B0505S-3WR3 isolated converter, the POWER USB socket of the Audio Kit. The BAT pads no longer power the board; the cause is not known.
+- [x] Output with this supply, recorded (signal.wav, 2026-12-28). **Measured**: a steady tone at 388 Hz with harmonics, -11.4 dBFS RMS. The effects can be heard under it. The tone drifts (387.6 to 388.6 Hz) and its level moves by about 2.5 dB, and 388 Hz is not the audio block rate (689 Hz, here at -47 dBFS), so it looks like an oscillation, not a clock.
+- [x] Cause of the tone: the isolated converter has no wire between its input and output minus, so the digital node had lost its connection to the analog node. With the analog ground joined to the output minus of the B0505S (Jakub, 2026-12-28) **the 388 Hz tone is gone**.
+- [x] Noise against SPACE with that ground wire (signal-noise-reverb.wav, 2026-12-28; VOLUME, GAIN and what was plugged into the input not recorded). **Measured**: -73.5 dBFS RMS with SPACE down, up to -47.0 with SPACE up, and back to -73.5: 26 dB more. It is mostly hiss, with lines at 100, 589 and 689 Hz among the strongest. The reverb makes no sound of its own, so it plays back noise that is already at the codec input; the 689 Hz (audio block rate) and 100 Hz (control scan) lines show that at least part of it comes from the ESP32.
+- [ ] SPACE up, nothing in the input: does the noise follow GAIN? If yes, it enters at or before the gain stage; if not, after it.
+- [x] Analog ground joined to a GND pin of the ESP32 board instead (Jakub, signal-noise-reverb2.wav, 2026-12-28; all effects at zero; whether the wire to the B0505S was removed, not recorded). **Measured**: -69.7 dBFS RMS, the same within 0.1 dB for all 12 s. The 689 Hz line is -94 dBFS against -78 before with SPACE down, and the noise between the lines is about 10 dB lower. What is left is almost only a tone at 390.5 Hz with harmonics, strongest at 1.2 to 2.3 kHz.
+- That tone drifts slowly (390.4 to 390.8 Hz), too much for a crystal clock, and the firmware makes no such frequency. It is close to the 388 Hz tone of signal.wav, so the two may have one source, and then the missing ground only made it loud, instead of causing an oscillation. Suspected, **not tested**: one of the two new converters, working in bursts.
+- [x] The same ground wire with SPACE turned up: **by ear** it now changes the hum only slightly (Jakub, 2026-12-28), so the 26 dB rise is gone. The delay repeats the hum, so the tone also reaches the codec input, not only the output. Not recorded.
+- [ ] Only if the noise comes back: move the ground wire to the sleeve of the LINE IN jack J1 (AGND), as the only connection between the two nodes, and record again.
+- [ ] The 390 Hz tone: record with the analog board on its own 9 V battery (plus and minus of the 9 V supply off the board). Tone gone: it comes through the shared 9 V supply or its ground. Tone still there: it comes from the Audio Kit side.
+- [x] The 390 Hz tone with a 7805 in place of the WeAct converter, the B0505S and the POWER USB socket as before (signal-noise-7805.wav, 2026-12-28). **Measured**: the tone is still there, now at 373.0 to 373.8 Hz, rising slowly; -70.9 dBFS RMS against -69.7, noise between the lines unchanged. So the WeAct converter is not its source, and the source changes its pitch a little with the supply.
+- Suspects left, **not tested**: the B0505S, and the battery charger of the Audio Kit (U1). The charger is powered only from the USB sockets, so it did not run while the board was fed through BAT; with no battery it may keep starting and stopping on the small capacitor at BAT (C6).
+- [x] Capacitor added across the BAT pads (Jakub, 2026-12-29): **by ear** the tone gets lower. The B0505S does not see that capacitor in a way that would set its pitch, so **the source of the tone is the battery charger of the Audio Kit (U1)**, cycling with no battery connected. It runs whenever the board is powered through a USB socket.
+- [x] R3 removed (Jakub, 2026-12-29; the resistor marked 122, from the PROG pin 2 of U1 to ground, esp32-audio-kit-v2.2-schematic p2), to stop the charger. **The board no longer starts:** D3 (3.3 V) is dark. Touching the PROG side of the empty R3 with a voltmeter lights D2 (charging), so 5 V reaches the charger and its LED from the USB socket.
+- Suspected, **not tested**: the Schottky diode D1 (marked S4), the normal path from the USB socket to the board, is open. Then the board had been running through the charger, U1 to BAT to Q1, and the 390 Hz tone was the charger failing to carry the board's current.
+- [x] D1, DC voltage against ground, powered through POWER USB (Jakub, 2026-12-29): **measured** 5.36 V on the USB side, 1.96 V behind it. A working Schottky diode drops about 0.2 to 0.5 V, so D1 does not conduct as it should. What damaged it is not known.
+- [x] No short from the far side of D1 to ground (Jakub, 2026-12-29). The old D1 was to be taken off, its pads joined, and a 1N5819 put into the 5 V wire of the supply cable, R3 left out: **this did not bring the board back** (what was measured after it was not recorded).
+- **Decision (Jakub, 2026-12-29): this Audio Kit is not repaired any further; it is replaced with another ESP32-A1S Audio Kit V2.2.** The Daisy Seed was considered (its own 5 to 17 V supply input, 12 analog inputs, 64 MB of SDRAM), but was not in stock.
+
+- Treble of the dry path: **by ear** the voice was very clear in the last tests before the Audio Kit failed (Jakub, 2026-12-29), so the dull sound of the rehearsal was no longer heard. Not measured since. Changed between the measured loss (-3 dB at 6.3 kHz) and those tests: the op amp (TL074ACN), 100 uF more on VREF, the supply and the ground wiring. Which of them matters, if any, is not known; less hiss alone can also make a voice sound clearer.
+- [x] Treble of the dry path measured again on 2026-12-30: the loss is still there, see the recordings with the new board below.
+
+**Bringing up the new board** (plan, 2026-12-29; wet path fixed 2026-12-30). One change at a time, so that a fault has one possible cause:
+
+State on 2026-12-30 (Jakub): the new board is in the box and plays. It is marked "V2.2 A618", the old one only "V2.2", and the layout differs a little. **By ear** the sound is clean; any noise left is quiet, not measured yet.
+
+- [ ] Unmodified, nothing soldered, powered only from USB: upload the box firmware and read the boot report and `errors=0`. The board must carry an ES8388; some boards sold as V2.2 have an AC101. Firmware uploaded and running (2026-12-30); the boot report and `errors` were not recorded.
+- [ ] Still unmodified: `make codec-check`, as the reference for this board.
+- [x] MIC2 capsule removed (Jakub, 2026-12-30), after a check that it was live. The capacitors stay for now, because this is another version of the board: they come off only if the codec check shows the loss.
+- [x] The codec check showed the loss (2026-12-30, below), and C20 was removed: the capacitor that loaded LINE IN, C20 in the schematic. **Do not go by its position on the old board: the parts around MIC2 are laid out differently on the V2.2 A618.** Power off, with a continuity meter: the capacitor with one pad on module pin 14 (MIC2N) and the other on the minus pad of the empty MIC2 place (M2N; esp32-audio-kit-v2.2-schematic p2; it matched on this board). On the old board it was the top one of the middle column in the group left of MIC2 (see the table of removed capacitors). The other two removed from the old board had no measurable effect. Repeat the codec check: the wet path flat again.
+- [x] Supply in use (Jakub, 2026-12-30): 9 V, a 7805 instead of the step-down converter, the B0505S-3WR3, the BAT connector. The voltage at the plug was not recorded. The plan was: 9 V, the step-down converter, the B0505S-3WR3, the BAT connector, as in Samplotron, which works that way. Before connecting the board: 5.5 V at most at the plug, and the polarity checked against the markings on the board. The charger gets no supply this way. Never the BAT plug and USB at the same time; the 9 V supply of the analog board may stay on, see [Testing on the hardware](../hardware-testing.md#setup).
+- [ ] Ground: the analog ground joined to a GND pin of the Audio Kit with one wire, and nowhere else to the output minus of the B0505S.
+- [ ] Record the box output with the effects at zero and with SPACE and FEEDBACK up, VOLUME at maximum and GAIN at minimum. To compare: -63.2 dBFS RMS with the old supply; about -94 to -96 dBFS in each band between the lines with this supply and ground (VOLUME not recorded then).
+
+**SEND did not work, fixed** (Jakub, 2026-12-30): the voltage at the wiper followed the knob, but at ADS7830 CH0 it stayed near zero. The CH0 input was shorted to ground through the enclosure. Rebuilt so that it cannot touch again.
+
+**Recordings of the box with the new board** (Jakub, 2026-12-30, ten four-channel files from the ZEDi-10, 48 kHz, not kept in the repository). Channel 1 is the microphone, channel 3 the box output. The box is fed from an aux send, so channel 3 also carries the gain of the aux send, the aux master and its own channel: about 29 dB over channel 1, which says nothing about the box. The knob positions were not recorded, except TONE, at about half in most files (Jakub).
+
+- [x] Noise at the output, no signal, effects at zero, DRY on: **measured** -62.8 dBFS RMS; 20-200 Hz -68.7, 200 Hz-1 kHz -67.0, 1-4 kHz -72.6, 4-10 kHz -70.8, 10-20 kHz -72.7. The same with DRY off. Mostly hiss; the largest lines are 100 Hz (-75 dBFS) and 589, 689 and 789 Hz (-82 to -85). The absolute level cannot be compared with the older recordings, the mixer gains may differ. About 63 dB below the highest peaks of the speech.
+- [x] The 390 Hz tone: **gone**, no line found there.
+- [x] Noise with SPACE at maximum, after the reverb has died away: **measured** -62.5 dBFS RMS, within 1 dB of the effects at zero. The 26 dB rise of 2026-12-28 is gone.
+- [x] Treble of the dry path, from speech (coherence 0.99 or more up to 10 kHz), relative to 1 kHz: **measured**, unchanged from 2026-12-27, about a first-order low-pass at 6 kHz. So the op amp, the capacitor on VREF, the supply and the ground wiring did not change it, although the voice sounded clear by ear:
+
+  | 63 Hz | 250 Hz | 1 kHz | 2 kHz | 4 kHz | 6.3 kHz | 8 kHz | 10 kHz |
+  |---|---|---|---|---|---|---|---|
+  | -0.1 dB | +0.1 dB | 0 dB | -0.3 dB | -1.5 dB | -3.2 dB | -4.5 dB | -5.8 dB |
+
+- [x] Treble of the wet path, from the reverb recording against the same speech through the firmware's own reverb on the computer. TONE was at about half in most of the recordings (Jakub), so its exact value was fitted: at TONE 0.6 the difference, after the loss of the dry path is taken off, is a shelf 11 dB deep centred near 680 Hz, with 0.8 dB RMS left over (1.0 and 0.3 dB in the two halves of the file). That is close to the 12 dB tilt of the old board before its LINE IN capacitor was removed. **Very likely the new board has the same load at LINE IN**; not confirmed, because the shape at the low end rests on the fitted TONE. The treble does not: TONE is a high-pass, and at any setting from 0 to 0.5 the wet path loses 5 to 6 dB more than the dry one from 2.5 to 6.3 kHz, relative to 1 kHz. The codec check decides.
+- Clipping: channel 3 reaches full scale in six files, for 86 to 723 samples in five of them, and for 89,794 samples (1.9 s) in the CHAOS file, up to 58 samples in a row. These recordings cannot tell whether the mixer or the box clips.
+- `mic-delay-off-reverb-max-dry-on.wav` has no dry signal in it: DRY was off in that take, or the file name is wrong.
+- [x] **Codec check of the new board** (2026-12-30 17:09, MIC2 capsule removed, all capacitors still fitted; Audio Kit on USB, analog board on 9 V, box output on channel 3): **measured**, the wet path against the dry one:
+
+  | 31 Hz | 63 Hz | 125 Hz | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | 16 kHz |
+  |---|---|---|---|---|---|---|---|---|---|
+  | -2.7 | -2.1 | -3.0 | -4.6 | -7.7 | -11.2 | -13.5 | -14.6 | -14.8 | -14.8 dB |
+
+  **Confirmed: the new board has the same load at LINE IN as the old one**, a loss of about 12.5 dB from 63 Hz to 4 kHz. At 63 Hz the level is the calculated one (-2.2 dB), so nothing else is wrong. No I2S errors, no clipped samples, 2nd and 3rd harmonic -55 and -54 dB. The noise at the output, -49.7 dBFS with the wet path on or off, is raised by the USB cable and says nothing about the box.
+- [x] **C20 removed** (Jakub, 2026-12-30; found with a continuity meter, one pad on module pin 14, the other on the minus pad of MIC2; the first part below MIC2 with the module's antenna to the left), codec check repeated at 17:19 with the same mixer settings: **measured**, the loss is gone:
+
+  | 31 Hz | 63 Hz | 125 Hz | 250 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | 16 kHz |
+  |---|---|---|---|---|---|---|---|---|---|
+  | -1.5 | -0.7 | -0.9 | -0.9 | -0.9 | -0.8 | -0.9 | -1.0 | -0.9 | -0.8 dB |
+
+  Flat within 0.3 dB from 50 Hz to 15 kHz, and 0.8 dB below the dry path. At the codec input the same 1 kHz tone rose from -29.7 to -19.4 dBFS RMS, so the CLIP light and the codec's full scale now come about 10 dB earlier at 1 kHz. 2nd and 3rd harmonic -66 and -67 dB, no I2S errors, no clipped samples. Noise added by the wet path at the box output: -53.5 dBFS RMS with the USB cable connected, which raises it. So C20 is confirmed as the load; the other capacitors around MIC2 stay.
+- [x] CHAOS recorded again after the 22 k was fitted (2026-12-30): **measured** no sample at full scale in either file, peaks at -6.5 and -8.9 dBFS, against 1.9 s at full scale before. By ear it has headroom and does not distort; the limiter is heard pumping a little, and Jakub is fine with keeping it as part of the effect.
+
 ### Hum (2026-12-20)
 
 **DC voltages, measured** with a multimeter against GND, box running:
