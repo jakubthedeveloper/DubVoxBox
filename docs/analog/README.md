@@ -139,7 +139,7 @@ CODEC SEND
 SUM (U1B, inverting)
   PRE ── 43k ── DRY switch ──────────┬── pin 6
   codec output ── −1u+ ── 20k ───────┘
-  pin 7 ── 22k ∥ 220p ── pin 6                     pin 5 ── VREF
+  pin 7 ── 27k ∥ 220p ── pin 6                     pin 5 ── VREF
 
 VOLUME AND OUTPUT (U1C, inverting)
   pin 7 ── +10u− ── VOLUME pot top;  pot bottom ── GND
@@ -159,7 +159,7 @@ Both SUM and the output stage invert, so the dry path keeps its polarity. Both a
 |---|---|
 | Input impedance | 470 kΩ |
 | Gain | about +0.8 to +12 dB, **calculated** (GAIN pot 100 kΩ, 1 + 10 k / (3.3 k + pot)); the maximum is at the pot turned to 0 Ω |
-| SUM | −5.8 dB for dry (22 k / 43 k, **calculated**, since 2026-12-25); +0.8 dB for wet (22 k / 20 k, **calculated**, since 2026-12-21) |
+| SUM | −4.0 dB for dry (27 k / 43 k), +2.6 dB for wet (27 k / 20 k), **calculated**, since 2026-12-30. The feedback resistor was planned as 22 k (−5.8 and +0.8 dB), and was 130 k by mistake until 2026-12-30 |
 | Output stage | unity |
 | VREF with V+ about 8.5 V | about 4.8 V |
 | Op amp output before clipping (non-H, assumed 1.5 V from each rail) | about 2.1 V peak, +6 dBu |
@@ -192,7 +192,9 @@ The wet signal was too quiet: with LEVEL at its maximum the dry voice was still 
 - The cost: the voice leaves the box 5.8 dB quieter. With VOLUME or the mixer turned up to make up for it, the noise and hum of the codec output are 5.8 dB louder against the voice than before (calculated). Not judged yet.
 - The codec PGA stays at 0 dB. The proposed +3 dB is not needed, and it would leave only about 1 dB between the clipping of the gain stage and the clipping of the codec input (calculated).
 
-- [ ] Repeat the codec check: wet about −2.2 dB against dry expected, flat with frequency.
+The gains and voltages in this section assume 22 kΩ as the feedback resistor of SUM. It was 130 kΩ by mistake until 2026-12-30, and is 27 kΩ since: dry −4.0 dB, wet +2.6 dB, highest peak asked for about 3.1 V (all **calculated**). The balance of dry and wet does not depend on it.
+
+- [x] Repeat the codec check: wet about −2.2 dB against dry expected, flat with frequency. **Measured** 2026-12-30: −0.8 dB, flat, see the codec check of the new board below.
 
 ### Checked on the hardware (2026-12-16)
 
@@ -402,18 +404,18 @@ The values noted on 2026-12-28 give only -0.2 and -0.4 dB, so one of these place
 
   About 130 k with the 200 pF fitted explains the high end (**calculated**): -3.0 dB at 6.3 kHz and -5.6 dB at 10 kHz, against -3.0 and -5.5 dB measured. A fully open resistor does not fit: it would lose 16 dB at 6.3 kHz. The same value would make SUM about 15 dB louder than designed and raise its own noise by about 11 to 12 dB, which would fit the hiss that enters at SUM and the early overdrive of 2026-12-18. Not confirmed until the resistor is replaced and the box recorded again.
 - [x] **Found: the resistor between pins 6 and 7 is 130 k, not 22 k** (Jakub read the bands, 2026-12-30: brown, orange, black, orange, brown = 130 k, 1 %). It is the value calculated above from the lost high end. How it got there (Jakub): 30 k was meant to go in, and the resistors were labelled so that 130 k looked like 30 k; it was not measured before soldering. Measure every resistor before it is fitted.
-- [x] 22 k fitted there (Jakub, 2026-12-30).
-- [x] **Fixed, the box recorded again** (Jakub, 2026-12-30 about 18:08, five four-channel files; channel 1 the microphone, channel 3 the box output). SUM has about 15 dB less gain than before (**calculated**), for dry and wet alike.
+- [x] **27 k fitted there** (Jakub, 2026-12-30), not the 22 k of the plan. All the recordings after the repair were made with it. Against 22 k, **calculated**: dry and wet both 1.8 dB louder, their balance the same; 0.54 dB lost at 10 kHz instead of 0.38, 1.3 dB at 16 kHz instead of 0.9; the noise made in SUM up by 1.1 dB, less than the signal; 1.8 dB less headroom in SUM. No reason to change it.
+- [x] **Fixed, the box recorded again** (Jakub, 2026-12-30 about 18:08, five four-channel files; channel 1 the microphone, channel 3 the box output). SUM has about 14 dB less gain than before (130 k to 27 k, **calculated**), for dry and wet alike.
 
   High end of the dry path against channel 1, relative to 1 kHz, **measured**. The new files have effects in them, so only the first 6 ms of the response were used, before the wet signal arrives; the old dry-only file went through the same analysis:
 
   | | 2 kHz | 4 kHz | 6.3 kHz | 8 kHz | 10 kHz |
   |---|---|---|---|---|---|
   | 130 k (dry only) | -0.4 | -1.5 | -3.3 | -4.6 | -6.0 dB |
-  | 22 k (reverb only) | 0.0 | -0.1 | -0.2 | -0.4 | -1.0 dB |
-  | 22 k (effects at maximum) | -0.1 | -0.2 | -0.3 | -0.5 | -0.9 dB |
+  | 27 k (reverb only) | 0.0 | -0.1 | -0.2 | -0.4 | -1.0 dB |
+  | 27 k (effects at maximum) | -0.1 | -0.2 | -0.3 | -0.5 | -0.9 dB |
 
-  Noise in the quietest second without a signal: **measured** -87.7 dBFS RMS against -63.0 before, 24.7 dB lower. Part of it is the lower mixer gain, which was not noted, so the share of the box is not known (11 to 12 dB calculated for SUM). Against the loud parts of the voice the noise is about 16 dB lower than before, at input levels that were not the same.
+  Noise in the quietest second without a signal: **measured** -87.7 dBFS RMS against -63.0 before, 24.7 dB lower. Part of it is the lower mixer gain, which was not noted, so the share of the box is not known (10 to 11 dB calculated for SUM). Against the loud parts of the voice the noise is about 16 dB lower than before, at input levels that were not the same.
 - [x] Not needed any more, for the same reason: record the same test signal at the box output and then at pin 7, taken through 1 uF (plus on pin 7) and 1 k. Loss already at pin 7: SUM. Pin 7 flat: the output stage or what follows it.
 
 - [ ] Find the source of the hiss: record the box output in one file, about 10 s a step, mixer settings untouched, the aux cable left in the input with its send at zero, effects at zero: (1) GAIN minimum, DRY on, VOLUME as for playing; (2) GAIN maximum; (3) GAIN minimum, DRY off; (4) DRY on, the reset button held; (5) reset released, after a few seconds VOLUME at zero.
@@ -511,7 +513,7 @@ State on 2026-12-30 (Jakub): the new board is in the box and plays. It is marked
   | -1.5 | -0.7 | -0.9 | -0.9 | -0.9 | -0.8 | -0.9 | -1.0 | -0.9 | -0.8 dB |
 
   Flat within 0.3 dB from 50 Hz to 15 kHz, and 0.8 dB below the dry path. At the codec input the same 1 kHz tone rose from -29.7 to -19.4 dBFS RMS, so the CLIP light and the codec's full scale now come about 10 dB earlier at 1 kHz. 2nd and 3rd harmonic -66 and -67 dB, no I2S errors, no clipped samples. Noise added by the wet path at the box output: -53.5 dBFS RMS with the USB cable connected, which raises it. So C20 is confirmed as the load; the other capacitors around MIC2 stay.
-- [x] CHAOS recorded again after the 22 k was fitted (2026-12-30): **measured** no sample at full scale in either file, peaks at -6.5 and -8.9 dBFS, against 1.9 s at full scale before. By ear it has headroom and does not distort; the limiter is heard pumping a little, and Jakub is fine with keeping it as part of the effect.
+- [x] CHAOS recorded again after the 27 k was fitted (2026-12-30): **measured** no sample at full scale in either file, peaks at -6.5 and -8.9 dBFS, against 1.9 s at full scale before. By ear it has headroom and does not distort; the limiter is heard pumping a little, and Jakub is fine with keeping it as part of the effect.
 
 ### Hum (2026-12-20)
 
